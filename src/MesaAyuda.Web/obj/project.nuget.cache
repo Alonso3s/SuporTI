@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "cMSIDJdMk7s=",
+  "success": true,
+  "projectFilePath": "D:\\TrabajosU\\Lenguajes\\ExamenLenguajes\\src\\MesaAyuda.Web\\MesaAyuda.Web.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\estra\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.8\\microsoft.aspnetcore.app.internal.assets.10.0.8.nupkg.sha512",
+    "C:\\Users\\estra\\.nuget\\packages\\microsoft.entityframeworkcore\\10.0.0\\microsoft.entityframeworkcore.10.0.0.nupkg.sha512",
+    "C:\\Users\\estra\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\10.0.0\\microsoft.entityframeworkcore.abstractions.10.0.0.nupkg.sha512",
+    "C:\\Users\\estra\\.nuget\\packages\\microsoft.entityframeworkcore.analyzers\\10.0.0\\microsoft.entityframeworkcore.analyzers.10.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

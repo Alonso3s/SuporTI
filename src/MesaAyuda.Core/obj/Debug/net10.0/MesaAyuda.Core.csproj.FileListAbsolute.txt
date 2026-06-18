@@ -1,0 +1,12 @@
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\bin\Debug\net10.0\MesaAyuda.Core.deps.json
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\bin\Debug\net10.0\MesaAyuda.Core.dll
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\bin\Debug\net10.0\MesaAyuda.Core.pdb
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.AssemblyInfoInputs.cache
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.AssemblyInfo.cs
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.csproj.CoreCompileInputs.cache
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.dll
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\refint\MesaAyuda.Core.dll
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.pdb
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\ref\MesaAyuda.Core.dll
+D:\TrabajosU\Lenguajes\ExamenLenguajes\src\MesaAyuda.Core\obj\Debug\net10.0\MesaAyuda.Core.csproj.AssemblyReference.cache

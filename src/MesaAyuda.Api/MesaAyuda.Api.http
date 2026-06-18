@@ -1,0 +1,171 @@
+@MesaAyuda.Api_HostAddress = http://localhost:5000
+
+### GET - Listar todos los tickets (vacío)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets
+Accept: application/json
+
+###
+
+### POST - Crear primer ticket
+POST {{MesaAyuda.Api_HostAddress}}/api/tickets
+Content-Type: application/json
+
+{
+  "solicitante": "Laboratorio 1",
+  "correo": "lab1@institucion.local",
+  "titulo": "Sin conexion a internet",
+  "descripcion": "Las computadoras del laboratorio no navegan.",
+  "categoria": "Red",
+  "prioridad": 2
+}
+
+###
+
+### POST - Crear segundo ticket con prioridad media
+POST {{MesaAyuda.Api_HostAddress}}/api/tickets
+Content-Type: application/json
+
+{
+  "solicitante": "Laboratorio 2",
+  "correo": "lab2@institucion.local",
+  "titulo": "Impresora no funciona",
+  "descripcion": "La impresora HP del laboratorio está offline.",
+  "categoria": "Hardware",
+  "prioridad": 1
+}
+
+###
+
+### POST - Crear ticket crítico
+POST {{MesaAyuda.Api_HostAddress}}/api/tickets
+Content-Type: application/json
+
+{
+  "solicitante": "Director",
+  "correo": "director@institucion.local",
+  "titulo": "Servidor de datos caído",
+  "descripcion": "El servidor principal de datos está fuera de servicio.",
+  "categoria": "Red",
+  "prioridad": 3
+}
+
+###
+
+### GET - Listar todos los tickets (con datos)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets
+Accept: application/json
+
+###
+
+### GET - Obtener ticket específico (ID=1)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/1
+Accept: application/json
+
+###
+
+### GET - Obtener ticket inexistente (404)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/999
+Accept: application/json
+
+###
+
+### PUT - Actualizar solo estado (ID=1 → EnProceso)
+PUT {{MesaAyuda.Api_HostAddress}}/api/tickets/1/estado
+Content-Type: application/json
+
+{
+  "estado": 1
+}
+
+###
+
+### PUT - Actualizar múltiples campos (ID=2)
+PUT {{MesaAyuda.Api_HostAddress}}/api/tickets/2
+Content-Type: application/json
+
+{
+  "titulo": "Impresora reparada - pendiente reinstalación",
+  "descripcion": "Impresora fue reparada por técnico. Requiere reinstalar drivers.",
+  "prioridad": 0,
+  "estado": 1
+}
+
+###
+
+### PUT - Cerrar ticket (ID=1, estado → Cerrado)
+PUT {{MesaAyuda.Api_HostAddress}}/api/tickets/1
+Content-Type: application/json
+
+{
+  "estado": 2
+}
+
+###
+
+### DELETE - Eliminar ticket (ID=2)
+DELETE {{MesaAyuda.Api_HostAddress}}/api/tickets/2
+Accept: application/json
+
+###
+
+### GET - Filtrar por estado (0 = Abierto)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/estado/0
+Accept: application/json
+
+###
+
+### GET - Filtrar por estado (1 = EnProceso)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/estado/1
+Accept: application/json
+
+###
+
+### GET - Filtrar por estado (2 = Cerrado)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/estado/2
+Accept: application/json
+
+###
+
+### GET - Filtrar por prioridad (0 = Baja)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/prioridad/0
+Accept: application/json
+
+###
+
+### GET - Filtrar por prioridad (1 = Media)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/prioridad/1
+Accept: application/json
+
+###
+
+### GET - Filtrar por prioridad (2 = Alta)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/prioridad/2
+Accept: application/json
+
+###
+
+### GET - Filtrar por prioridad (3 = Crítica)
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/prioridad/3
+Accept: application/json
+
+###
+
+### GET - Listar tickets abiertos o en proceso
+GET {{MesaAyuda.Api_HostAddress}}/api/tickets/abiertos
+Accept: application/json
+
+###
+
+### POST - Crear ticket con datos inválidos (Solicitante vacío)
+POST {{MesaAyuda.Api_HostAddress}}/api/tickets
+Content-Type: application/json
+
+{
+  "solicitante": "",
+  "correo": "test@test.com",
+  "titulo": "Test",
+  "descripcion": "Test",
+  "prioridad": 1
+}
+
+###

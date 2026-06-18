@@ -1,0 +1,438 @@
+@page "/"
+@rendermode InteractiveServer
+@inject IHttpClientFactory HttpClientFactory
+@using MesaAyuda.Core
+@using System.Net.Http.Json
+
+<PageTitle>Mesa de Ayuda TI</PageTitle>
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Producto minimo</p>
+        <h1>Mesa de Ayuda TI</h1>
+        <p>Registro, seguimiento y cierre de solicitudes de soporte.</p>
+    </div>
+    <button class="btn btn-primary" @onclick="LoadTicketsAsync" disabled="@IsBusy">Actualizar</button>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="alert @MessageCss" role="alert">@Message</div>
+}
+
+<section class="summary-grid">
+    <article>
+        <span>Total</span>
+        <strong>@Tickets.Count</strong>
+    </article>
+    <article>
+        <span>Abiertos</span>
+        <strong>@Tickets.Count(ticket => ticket.Estado == TicketStatus.Abierto)</strong>
+    </article>
+    <article>
+        <span>En proceso</span>
+        <strong>@Tickets.Count(ticket => ticket.Estado == TicketStatus.EnProceso)</strong>
+    </article>
+    <article>
+        <span>Cerrados</span>
+        <strong>@Tickets.Count(ticket => ticket.Estado == TicketStatus.Cerrado)</strong>
+    </article>
+</section>
+
+<section class="work-area">
+    <form class="ticket-form" @onsubmit="CreateTicketAsync">
+        <h2>Nuevo ticket</h2>
+
+        <label>
+            Solicitante
+            <input @bind="NewTicket.Solicitante" required />
+        </label>
+
+        <label>
+            Correo
+            <input type="email" @bind="NewTicket.Correo" />
+        </label>
+
+        <label>
+            Categoria
+            <select @bind="NewTicket.Categoria">
+                <option>Soporte tecnico</option>
+                <option>Red</option>
+                <option>Hardware</option>
+                <option>Software</option>
+                <option>Cuenta de usuario</option>
+            </select>
+        </label>
+
+        <label>
+            Prioridad
+            <select @bind="NewTicket.Prioridad">
+                @foreach (var priority in Enum.GetValues<TicketPriority>())
+                {
+                    <option value="@priority">@priority</option>
+                }
+            </select>
+        </label>
+
+        <label>
+            Titulo
+            <input @bind="NewTicket.Titulo" required />
+        </label>
+
+        <label>
+            Descripcion
+            <textarea rows="4" @bind="NewTicket.Descripcion" required></textarea>
+        </label>
+
+        <button class="btn btn-success" type="submit" disabled="@IsBusy">Crear ticket</button>
+    </form>
+
+    <div class="ticket-list">
+        <h2>Solicitudes</h2>
+
+        <!-- Filtros -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>
+                    Filtrar por estado:
+                    <select @onchange="OnFilterEstadoChanged">
+                        <option value="">-- Todos los estados --</option>
+                        @foreach (var status in Enum.GetValues<TicketStatus>())
+                        {
+                            <option value="@((int)status)">@status</option>
+                        }
+                    </select>
+                </label>
+
+                <label>
+                    Filtrar por prioridad:
+                    <select @onchange="OnFilterPrioridadChanged">
+                        <option value="">-- Todas las prioridades --</option>
+                        @foreach (var priority in Enum.GetValues<TicketPriority>())
+                        {
+                            <option value="@((int)priority)">@priority</option>
+                        }
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        @if (IsBusy && DisplayedTickets.Count == 0)
+        {
+            <p>Cargando tickets...</p>
+        }
+        else if (DisplayedTickets.Count == 0)
+        {
+            <p>No hay tickets registrados con los filtros aplicados.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Solicitud</th>
+                        <th>Categoria</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Accion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in DisplayedTickets)
+                    {
+                        <tr class="@GetRowCssClass(ticket)">
+                            <td>@ticket.Id</td>
+                            <td>
+                                <strong>@ticket.Titulo</strong>
+                                <span>@ticket.Solicitante</span>
+                            </td>
+                            <td>@ticket.Categoria</td>
+                            <td><span class="@GetPriorityCssClass(ticket.Prioridad)">@ticket.Prioridad</span></td>
+                            <td><span class="status @GetStatusCssClass(ticket.Estado)">@ticket.Estado</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditingTicket = ticket.Id">Editar</button>
+                                <select value="@ticket.Estado" @onchange="eventArgs => ChangeStatusAsync(ticket, eventArgs.Value?.ToString())" class="status-select">
+                                    @foreach (var status in Enum.GetValues<TicketStatus>())
+                                    {
+                                        <option value="@status">@status</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <!-- Modal de edición -->
+    @if (EditingTicket > 0)
+    {
+        var ticket = Tickets.FirstOrDefault(t => t.Id == EditingTicket);
+        @if (ticket != null)
+        {
+            <div class="modal-overlay" @onclick="() => EditingTicket = 0">
+                <div class="modal-content" @onclick:stopPropagation>
+                    <h3>Editar ticket #@ticket.Id</h3>
+                    <form @onsubmit="SaveEditAsync">
+                        <div class="modal-body">
+                            <label>
+                                Título
+                                <input type="text" @bind="EditTitulo" />
+                            </label>
+                            <label>
+                                Descripción
+                                <textarea rows="4" @bind="EditDescripcion"></textarea>
+                            </label>
+                            <label>
+                                Categoría
+                                <input type="text" @bind="EditCategoria" />
+                            </label>
+                            <label>
+                                Prioridad
+                                <select @bind="EditPrioridad">
+                                    @foreach (var priority in Enum.GetValues<TicketPriority>())
+                                    {
+                                        <option value="@priority">@priority</option>
+                                    }
+                                </select>
+                            </label>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success" disabled="@IsBusy">Guardar cambios</button>
+                            <button type="button" class="btn btn-secondary" @onclick="() => EditingTicket = 0" disabled="@IsBusy">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    private readonly CreateTicketRequest NewTicket = new();
+    private List<Ticket> Tickets { get; set; } = [];
+    private List<Ticket> DisplayedTickets { get; set; } = [];
+    private bool IsBusy { get; set; }
+    private string? Message { get; set; }
+    private string MessageCss { get; set; } = "alert-info";
+
+    // Filtros
+    private TicketStatus? FilterEstado { get; set; }
+    private TicketPriority? FilterPrioridad { get; set; }
+
+    // Edición
+    private int EditingTicket { get; set; } = 0;
+    private string EditTitulo { get; set; } = string.Empty;
+    private string EditDescripcion { get; set; } = string.Empty;
+    private string EditCategoria { get; set; } = string.Empty;
+    private TicketPriority EditPrioridad { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTicketsAsync();
+    }
+
+    private async Task LoadTicketsAsync()
+    {
+        IsBusy = true;
+        Message = null;
+
+        try
+        {
+            var api = HttpClientFactory.CreateClient("MesaAyudaApi");
+            Tickets = await api.GetFromJsonAsync<List<Ticket>>("/api/tickets") ?? [];
+            await ApplyFiltersAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowMessage($"No se pudo cargar la API: {ex.Message}", true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        DisplayedTickets = Tickets
+            .Where(t => FilterEstado == null || t.Estado == FilterEstado)
+            .Where(t => FilterPrioridad == null || t.Prioridad == FilterPrioridad)
+            .ToList();
+        await Task.CompletedTask;
+    }
+
+    private async Task CreateTicketAsync()
+    {
+        IsBusy = true;
+        Message = null;
+
+        try
+        {
+            var api = HttpClientFactory.CreateClient("MesaAyudaApi");
+            var response = await api.PostAsJsonAsync("/api/tickets", NewTicket);
+            if (!response.IsSuccessStatusCode)
+            {
+                ShowMessage("Revise los datos del ticket.", true);
+                return;
+            }
+
+            ResetForm();
+            await LoadTicketsAsync();
+            ShowMessage("Ticket creado correctamente.", false);
+        }
+        catch (Exception ex)
+        {
+            ShowMessage($"No se pudo crear el ticket: {ex.Message}", true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task ChangeStatusAsync(Ticket ticket, string? statusValue)
+    {
+        if (!Enum.TryParse<TicketStatus>(statusValue, out var status))
+        {
+            return;
+        }
+
+        var api = HttpClientFactory.CreateClient("MesaAyudaApi");
+        var response = await api.PutAsJsonAsync($"/api/tickets/{ticket.Id}/estado", new UpdateTicketStatusRequest { Estado = status });
+        if (response.IsSuccessStatusCode)
+        {
+            ticket.Estado = status;
+            await ApplyFiltersAsync();
+            ShowMessage("Estado actualizado.", false);
+        }
+        else
+        {
+            ShowMessage("No se pudo actualizar el estado.", true);
+        }
+    }
+
+    private async Task SaveEditAsync()
+    {
+        if (EditingTicket <= 0)
+            return;
+
+        IsBusy = true;
+        try
+        {
+            var ticket = Tickets.FirstOrDefault(t => t.Id == EditingTicket);
+            if (ticket == null)
+                return;
+
+            var request = new UpdateTicketRequest
+            {
+                Titulo = EditTitulo,
+                Descripcion = EditDescripcion,
+                Categoria = EditCategoria,
+                Prioridad = EditPrioridad
+            };
+
+            var api = HttpClientFactory.CreateClient("MesaAyudaApi");
+            var response = await api.PutAsJsonAsync($"/api/tickets/{EditingTicket}", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var updated = await response.Content.ReadFromJsonAsync<Ticket>();
+                if (updated != null)
+                {
+                    var index = Tickets.FindIndex(t => t.Id == EditingTicket);
+                    if (index >= 0)
+                    {
+                        Tickets[index] = updated;
+                        await ApplyFiltersAsync();
+                        EditingTicket = 0;
+                        ShowMessage("Ticket actualizado correctamente.", false);
+                    }
+                }
+            }
+            else
+            {
+                ShowMessage("No se pudo actualizar el ticket.", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage($"Error al actualizar: {ex.Message}", true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task OnFilterEstadoChanged(ChangeEventArgs e)
+    {
+        if (e.Value == null || string.IsNullOrEmpty(e.Value.ToString()))
+        {
+            FilterEstado = null;
+        }
+        else if (int.TryParse(e.Value.ToString(), out var estValue))
+        {
+            FilterEstado = (TicketStatus)estValue;
+        }
+        await ApplyFiltersAsync();
+    }
+
+    private async Task OnFilterPrioridadChanged(ChangeEventArgs e)
+    {
+        if (e.Value == null || string.IsNullOrEmpty(e.Value.ToString()))
+        {
+            FilterPrioridad = null;
+        }
+        else if (int.TryParse(e.Value.ToString(), out var priValue))
+        {
+            FilterPrioridad = (TicketPriority)priValue;
+        }
+        await ApplyFiltersAsync();
+    }
+
+    private void ResetForm()
+    {
+        NewTicket.Solicitante = string.Empty;
+        NewTicket.Correo = string.Empty;
+        NewTicket.Categoria = "Soporte tecnico";
+        NewTicket.Titulo = string.Empty;
+        NewTicket.Descripcion = string.Empty;
+        NewTicket.Prioridad = TicketPriority.Media;
+    }
+
+    private void ShowMessage(string message, bool isError)
+    {
+        Message = message;
+        MessageCss = isError ? "alert-danger" : "alert-success";
+    }
+
+    private string GetRowCssClass(Ticket ticket)
+    {
+        var classes = new List<string>();
+        if (ticket.Prioridad == TicketPriority.Critica)
+            classes.Add("row-critical");
+        if (ticket.Estado == TicketStatus.Abierto)
+            classes.Add("row-open");
+        return string.Join(" ", classes);
+    }
+
+    private string GetPriorityCssClass(TicketPriority priority) => priority switch
+    {
+        TicketPriority.Baja => "priority-low",
+        TicketPriority.Media => "priority-medium",
+        TicketPriority.Alta => "priority-high",
+        TicketPriority.Critica => "priority-critical",
+        _ => ""
+    };
+
+    private string GetStatusCssClass(TicketStatus status) => status switch
+    {
+        TicketStatus.Abierto => "status-open",
+        TicketStatus.EnProceso => "status-in-progress",
+        TicketStatus.Cerrado => "status-closed",
+        _ => ""
+    };
+}

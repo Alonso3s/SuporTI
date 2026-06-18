@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MesaAyuda.Api/MesaAyuda.Api.csproj" />
+    <Project Path="src/MesaAyuda.Core/MesaAyuda.Core.csproj" />
+    <Project Path="src/MesaAyuda.Web/MesaAyuda.Web.csproj" />
+  </Folder>
+</Solution>
